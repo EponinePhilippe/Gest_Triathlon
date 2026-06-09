@@ -1,0 +1,52 @@
+﻿@page "/triathletes"
+@using Microsoft.EntityFrameworkCore
+@* @using Microsoft.AspNetCore.Components.QuickGrid *@
+@using Gest_Triathlon.Models
+@using Gest_Triathlon.Models
+@implements IAsyncDisposable
+@inject IDbContextFactory<Gest_Triathlon.Models.BD_TRIATHLON_GR2Context> DbFactory
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="triathletes/create">Create New</a>
+</p>
+
+<Table TItem="Triathlete" DataSource="@lesTriathletes">
+    <AntDesign.PropertyColumn Property="triathlete => triathlete.numLicence" Title="Num licence" />
+    <AntDesign.PropertyColumn Property="triathlete => triathlete.nom" Title="Nom" />
+    <AntDesign.PropertyColumn Property="triathlete => triathlete.prenom" Title="Prénom" />
+    <AntDesign.PropertyColumn Property="triathlete => triathlete.sexe" Title="Sexe" />
+    <AntDesign.PropertyColumn Property="triathlete => triathlete.adresseRue" Title="Rue" />
+    <AntDesign.PropertyColumn Property="triathlete => triathlete.adresseCP" Title="Code postal" />
+    <AntDesign.PropertyColumn Property="triathlete => triathlete.adresseVille" Title="Ville" />
+    <AntDesign.PropertyColumn Property="triathlete => triathlete.dateNaissance" Title="Date de naissance" />
+    <AntDesign.PropertyColumn Property="triathlete => triathlete.code" Title="code" />
+
+    <ActionColumn Title="Actions">
+        <a href="@($"triathletes/edit?numlicence={context.numLicence}")">Edit</a> |
+        <a href="@($"triathletes/details?numlicence={context.numLicence}")">Details</a> |
+        <a href="@($"triathletes/delete?numlicence={context.numLicence}")">Delete</a>
+    </ActionColumn>
+</Table>
+
+@code {
+    private BD_TRIATHLON_GR2Context context = default!;
+    private List<Triathlete> lesTriathletes;
+
+     protected override async Task OnInitializedAsync()
+    {
+        context = DbFactory.CreateDbContext(); 
+        lesTriathletes = await context.Triathlete.ToListAsync();
+    }
+
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

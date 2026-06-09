@@ -1,0 +1,52 @@
+﻿@page "/triathlons/details"
+@using Microsoft.EntityFrameworkCore
+@using Gest_Triathlon.Models
+@inject IDbContextFactory<Gest_Triathlon.Models.BD_TRIATHLON_GR2Context> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>Triathlon</h2>
+    <hr />
+    @if (triathlon is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">Lieu</dt>
+            <dd class="col-sm-10">@triathlon.lieuT</dd>
+            <dt class="col-sm-2">Date</dt>
+            <dd class="col-sm-10">@triathlon.dateT</dd>
+            <dt class="col-sm-2">Nom</dt>
+            <dd class="col-sm-10">@triathlon.nomT</dd>
+            <dt class="col-sm-2">Code type</dt>
+            <dd class="col-sm-10">@triathlon.codeType</dd>
+        </dl>
+        <div>
+            <a href="@($"/triathlons/edit?idt={triathlon.idT}")">Edit</a> |
+            <a href="@($"/triathlons")">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private Triathlon? triathlon;
+
+    [SupplyParameterFromQuery]
+    private int idT { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        triathlon = await context.Triathlon.FirstOrDefaultAsync(m => m.idT == idT);
+
+        if (triathlon is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+}

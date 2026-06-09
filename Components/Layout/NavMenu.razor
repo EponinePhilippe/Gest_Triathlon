@@ -1,0 +1,115 @@
+﻿@rendermode InteractiveServer
+@inject NavigationManager NavigationManager
+@using AntDesign
+
+<div class="top-row ps-3 navbar navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="">Gest_Triathlon</a>
+        <button class="navbar-toggler" @onclick="ToggleNavMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+    </div>
+</div>
+
+<style>
+    .ant-menu, .ant-menu-sub, .ant-menu-light .ant-menu-inline {
+        background-color:  rgba(255, 255, 255, 0.5); /* background: linear-gradient( 180deg, rgba(5, 39, 103, 0.5) 0%, rgba(58, 6, 71, 0.5) 70% ); */
+        backdrop-filter: blur(10px);
+        color: white;
+    }
+     .ant-menu-item, .ant-menu-submenu-title {
+        background-color: transparent;
+        color: white;
+    }
+     .ant-menu-item:hover, .ant-menu-submenu-title:hover {
+                background-color: rgba(255, 255, 255, 0.1);
+    }
+     .ant-menu-item-selected, .ant-menu-submenu-title-selected {
+                background-color: rgba(255, 255, 255, 0.2);
+    }
+     .ant-menu-submenu-arrow {
+        color: white;
+    }
+     .ant-menu-item-group-title {
+        background-color: transparent;
+        color: white;
+    }
+
+</style>
+
+<Menu Class="custom-navmenu" Style="margin-top: 18px; width: 251px; background-color: transparent; color: white;"
+      Mode="@MenuMode.Inline"
+      InlineCollapsed="@isCollapsed"
+      OpenKeys="@openKeys"
+      OnOpenChange="@OnOpenChange">
+
+    <SubMenu Key="sub1" TitleTemplate="@sub1Title" Style="font-size: 15px;" >
+        <MenuItemGroup Class="custom-menuitemgroup" Key="g1" Title="Triathlons">
+            <MenuItem Class="custom-menuitemgroup" Key="1"><NavLink href="/triathlons">Liste des triathlons</NavLink></MenuItem>
+            <MenuItem Class="custom-menuitemgroup"  Key="2"><NavLink href="/triathletes">Liste des triathlètes</NavLink></MenuItem>
+        </MenuItemGroup>
+        <MenuItemGroup Class="custom-menuitemgroup" Key="g2" Title="Inscriptions">
+            <MenuItem Class="custom-menuitemgroup"  Key="3"><NavLink href="/inscriptions">Liste des inscriptions</NavLink></MenuItem>
+            <MenuItem Class="custom-menuitemgroup" Key="4"><NavLink href="/epreuves">Liste des épreuves</NavLink></MenuItem>
+        </MenuItemGroup>
+    </SubMenu>
+
+    <SubMenu Key="sub2" TitleTemplate="@sub2Title" Style="font-size: 15px;" Class="custom-menuitemgroup">
+        <MenuItem Key="5"><NavLink href="/resultats-triathlons">Résultats des triathlons</NavLink></MenuItem>
+        <MenuItem Key="6"><NavLink href="/prelevements">Résultats des prélèvements</NavLink></MenuItem>
+    </SubMenu>
+
+    <SubMenu Key="sub4" TitleTemplate="@sub4Title" Style="font-size: 15px;" Class="custom-menuitemgroup">
+        <MenuItem Key="9"><NavLink href="/categories">Catégories</NavLink></MenuItem>
+        <MenuItem Key="10"><NavLink href="/types">Types</NavLink></MenuItem>
+    </SubMenu>
+</Menu>
+
+@code {
+    // toggle menu
+    private bool isCollapsed = false;
+
+    // gérer les sous-menus ouverts
+    private string[] openKeys = { "sub1" };
+    private string[] previousOpenKeys = { "sub1" };
+
+    private void ToggleNavMenu()
+    {
+        isCollapsed = !isCollapsed;
+
+        if (isCollapsed)
+        {
+            // quand on replie, fermer tous les sous-menus
+            previousOpenKeys = openKeys;
+            openKeys = Array.Empty<string>();
+        }
+        else
+        {
+            // quand on déplie, restaurer l'état précédent
+            openKeys = previousOpenKeys;
+        }
+    }
+
+    private void OnOpenChange(string[] keys)
+    {
+        openKeys = keys;
+    }
+
+    // titres avec icônes
+    RenderFragment sub1Title = @<span>
+        <Icon Type="@IconType.Outline.Mail" />
+        <span> Triathlons / Inscriptions</span>
+    </span>;
+
+    RenderFragment sub2Title = @<span>
+        <Icon Type="@IconType.Outline.Appstore" />
+        <span> Résultats</span>
+    </span>;
+
+    RenderFragment sub4Title = @<span>
+        <Icon Type="@IconType.Outline.Setting" />
+        <span> Divers</span>
+    </span>;
+}
+

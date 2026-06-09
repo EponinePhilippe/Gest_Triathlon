@@ -1,0 +1,45 @@
+﻿@page "/types"
+@using Microsoft.EntityFrameworkCore
+@using Gest_Triathlon.Models
+@using Gest_Triathlon.Models
+@implements IAsyncDisposable
+@inject IDbContextFactory<Gest_Triathlon.Models.BD_TRIATHLON_GR2Context> DbFactory
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="types/create">Create New</a>
+</p>
+
+<Table TItem="TypeT" DataSource="@lesTypes">
+    <AntDesign.PropertyColumn Property="type => type.codeType" Title="Code" />
+    <AntDesign.PropertyColumn Property="type => type.libelleType" Title="Libellé"/>
+    <AntDesign.PropertyColumn Property="type => type.longNage" Title="Longueur nage" />
+    <AntDesign.PropertyColumn Property="type => type.longVelo" Title="Longueur vélo" />
+    <AntDesign.PropertyColumn Property="type => type.longPied" Title="Longueur pied" />
+
+    <ActionColumn Title="Actions">
+        <a href="@($"types/edit?codetype={context.codeType}")">Edit</a> |
+        <a href="@($"types/details?codetype={context.codeType}")">Details</a> |
+        <a href="@($"types/delete?codetype={context.codeType}")">Delete</a>
+    </ActionColumn>
+</Table>
+
+@code {
+    private BD_TRIATHLON_GR2Context context = default!;
+    private List<TypeT> lesTypes;
+
+    protected override async Task OnInitializedAsync()
+    {
+        lesTypes = await context.Type.ToListAsync();
+    }
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

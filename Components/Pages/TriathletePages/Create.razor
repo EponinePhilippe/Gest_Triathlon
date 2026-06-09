@@ -1,0 +1,86 @@
+﻿@page "/triathletes/create"
+@using Microsoft.EntityFrameworkCore
+@using Gest_Triathlon.Models
+@inject IDbContextFactory<Gest_Triathlon.Models.BD_TRIATHLON_GR2Context> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Create</PageTitle>
+
+<h1>Create</h1>
+
+<h2>Triathlete</h2>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <EditForm method="post" Model="Triathlete" OnValidSubmit="AddTriathlete" FormName="create" Enhance>
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert"/>
+            <div class="mb-3">
+                <label for="num" class="form-label">Num licence:</label>
+                <AntDesign.InputNumber id="num" @bind-Value="Triathlete.numLicence" class="form-control" />
+                <ValidationMessage For="() => Triathlete.numLicence" class="text-danger" />
+            </div>
+            <div class="mb-3">
+                <label for="nom" class="form-label">Nom:</label> 
+                <InputText id="nom" @bind-Value="Triathlete.nom" class="form-control" /> 
+                <ValidationMessage For="() => Triathlete.nom" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="prenom" class="form-label">Prénom:</label> 
+                <InputText id="prenom" @bind-Value="Triathlete.prenom" class="form-control" /> 
+                <ValidationMessage For="() => Triathlete.prenom" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="sexe" class="form-label">Sexe:</label> 
+                <InputText id="sexe" @bind-Value="Triathlete.sexe" class="form-control" /> 
+                <ValidationMessage For="() => Triathlete.sexe" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="adresserue" class="form-label">Rue:</label> 
+                <InputText id="adresserue" @bind-Value="Triathlete.adresseRue" class="form-control" /> 
+                <ValidationMessage For="() => Triathlete.adresseRue" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="adressecp" class="form-label">Code Postal:</label> 
+                <InputText id="adressecp" @bind-Value="Triathlete.adresseCP" class="form-control" /> 
+                <ValidationMessage For="() => Triathlete.adresseCP" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="adresseville" class="form-label">Ville:</label> 
+                <InputText id="adresseville" @bind-Value="Triathlete.adresseVille" class="form-control" /> 
+                <ValidationMessage For="() => Triathlete.adresseVille" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="datenaissance" class="form-label">Date de naissance:</label> 
+                <InputDate id="datenaissance" @bind-Value="Triathlete.dateNaissance" class="form-control" /> 
+                <ValidationMessage For="() => Triathlete.dateNaissance" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="code" class="form-label">Code:</label> 
+                <AntDesign.InputNumber id="code" @bind-Value="Triathlete.code" class="form-control" /> 
+                <ValidationMessage For="() => Triathlete.code" class="text-danger" /> 
+            </div>        
+            <button type="submit" class="btn btn-primary">Create</button>
+        </EditForm>
+    </div>
+</div>
+
+<div>
+    <a href="/triathletes">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private Triathlete Triathlete { get; set; } = default!;
+
+    protected override void OnInitialized() => Triathlete ??= new();
+
+    // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task AddTriathlete()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Triathlete.Add(Triathlete);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/triathletes");
+    }
+}

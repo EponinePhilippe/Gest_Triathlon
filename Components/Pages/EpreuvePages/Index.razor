@@ -1,0 +1,41 @@
+﻿@page "/epreuves"
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using Gest_Triathlon.Models
+@using Gest_Triathlon.Models
+@implements IAsyncDisposable
+@inject IDbContextFactory<Gest_Triathlon.Models.BD_TRIATHLON_GR2Context> DbFactory
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="epreuves/create">Create New</a>
+</p>
+
+<Table TItem="Epreuve" DataSource="@lesEpreuves">
+    <AntDesign.PropertyColumn Property="epreuve => epreuve.numEpreuve" Title="Num épreuve" />
+    <AntDesign.PropertyColumn Property="epreuve => epreuve.gps_depart" Title="Gps départ" />
+    <AntDesign.PropertyColumn Property="epreuve => epreuve.gps_arrivee" Title="Gps arrivée"/>
+    <AntDesign.PropertyColumn Property="epreuve => epreuve.idT" Title="Id Triathlon"/>
+
+    <ActionColumn Context="epreuve">
+        <a href="@($"epreuves/edit?numepreuve={context.numEpreuve}")">Edit</a> |
+        <a href="@($"epreuves/details?numepreuve={context.numEpreuve}")">Details</a> |
+        <a href="@($"epreuves/delete?numepreuve={context.numEpreuve}")">Delete</a>
+    </ActionColumn>
+</Table>
+
+@code {
+    private BD_TRIATHLON_GR2Context context = default!;
+    private List<Epreuve> lesEpreuves;
+
+    protected override async Task OnInitializedAsync()
+    {
+        context = DbFactory.CreateDbContext();
+        lesEpreuves = await context.Epreuve.ToListAsync();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

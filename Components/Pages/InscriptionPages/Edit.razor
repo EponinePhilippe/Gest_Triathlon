@@ -1,0 +1,104 @@
+﻿@page "/inscriptions/edit"
+@using Microsoft.EntityFrameworkCore
+@using Gest_Triathlon.Models
+@inject IDbContextFactory<Gest_Triathlon.Models.BD_TRIATHLON_GR2Context> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Edit</PageTitle>
+
+<h1>Edit</h1>
+
+<h2>Inscription</h2>
+<hr />
+@if (Inscription is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            <EditForm method="post" Model="Inscription" OnValidSubmit="UpdateInscription" FormName="edit" Enhance>
+                <DataAnnotationsValidator />
+                <ValidationSummary role="alert"/>
+                <input type="hidden" name="Inscription.idT" value="@Inscription.idT" />
+                <div class="mb-3">
+                    <label for="dateinscription" class="form-label">Date d'inscription:</label>
+                    <InputDate id="dateinscription" @bind-Value="Inscription.dateInscription" class="form-control" />
+                    <ValidationMessage For="() => Inscription.dateInscription" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="forfait" class="form-label">Forfait:</label>
+                    <InputCheckbox id="forfait" @bind-Value="Inscription.forfait" class="form-check-input" />
+                    <ValidationMessage For="() => Inscription.forfait" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="classement" class="form-label">Classement:</label>
+                    <AntDesign.InputNumber id="classement" @bind-Value="Inscription.classement" class="form-control" />
+                    <ValidationMessage For="() => Inscription.classement" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="numlicence" class="form-label">Num licence:</label>
+                    <AntDesign.InputNumber id="numlicence" @bind-Value="Inscription.numLicence" class="form-control" />
+                    <ValidationMessage For="() => Inscription.numLicence" class="text-danger" />
+                </div>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div>
+    <a href="/inscriptions">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    private int idT { get; set; }
+
+    [SupplyParameterFromForm]
+    private Inscription? Inscription { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        Inscription ??= await context.Inscription.FirstOrDefaultAsync(m => m.idT == idT);
+
+        if (Inscription is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+
+    // To protect from overposting attacks, enable the specific properties you want to bind to.
+    // For more information, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task UpdateInscription()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Attach(Inscription!).State = EntityState.Modified;
+
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!InscriptionExists(Inscription!.idT))
+            {
+                NavigationManager.NavigateTo("notfound");
+            }
+            else
+            {
+                throw;
+            }
+        }
+
+        NavigationManager.NavigateTo("/inscriptions");
+    }
+
+    private bool InscriptionExists(int idt)
+    {
+        using var context = DbFactory.CreateDbContext();
+        return context.Inscription.Any(e => e.idT == idt);
+    }
+}

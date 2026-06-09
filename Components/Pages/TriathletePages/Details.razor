@@ -1,0 +1,62 @@
+﻿@page "/triathletes/details"
+@using Microsoft.EntityFrameworkCore
+@using Gest_Triathlon.Models
+@inject IDbContextFactory<Gest_Triathlon.Models.BD_TRIATHLON_GR2Context> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>Triathlete</h2>
+    <hr />
+    @if (triathlete is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">Num</dt>
+            <dd class="col-sm-10">@triathlete.numLicence</dd>
+            <dt class="col-sm-2">Nom</dt>
+            <dd class="col-sm-10">@triathlete.nom</dd>
+            <dt class="col-sm-2">Prénom</dt>
+            <dd class="col-sm-10">@triathlete.prenom</dd>
+            <dt class="col-sm-2">Sexe</dt>
+            <dd class="col-sm-10">@triathlete.sexe</dd>
+            <dt class="col-sm-2">Rue</dt>
+            <dd class="col-sm-10">@triathlete.adresseRue</dd>
+            <dt class="col-sm-2">Code Postal</dt>
+            <dd class="col-sm-10">@triathlete.adresseCP</dd>
+            <dt class="col-sm-2">Ville</dt>
+            <dd class="col-sm-10">@triathlete.adresseVille</dd>
+            <dt class="col-sm-2">Date de naissance</dt>
+            <dd class="col-sm-10">@triathlete.dateNaissance</dd>
+            <dt class="col-sm-2">Code</dt>
+            <dd class="col-sm-10">@triathlete.code</dd>
+        </dl>
+        <div>
+            <a href="@($"/triathletes/edit?numlicence={triathlete.numLicence}")">Edit</a> |
+            <a href="@($"/triathletes")">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private Triathlete? triathlete;
+
+    [SupplyParameterFromQuery]
+    private int numLicence { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        triathlete = await context.Triathlete.FirstOrDefaultAsync(m => m.numLicence == numLicence);
+
+        if (triathlete is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+}

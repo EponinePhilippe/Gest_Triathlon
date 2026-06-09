@@ -1,0 +1,61 @@
+﻿@page "/categories/create"
+@using Microsoft.EntityFrameworkCore
+@using Gest_Triathlon.Models
+@inject IDbContextFactory<Gest_Triathlon.Models.BD_TRIATHLON_GR2Context> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Create</PageTitle>
+
+<h1>Create</h1>
+
+<h2>Catégorie</h2>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <EditForm method="post" Model="Categorie" OnValidSubmit="AddCategorie" FormName="create" Enhance>
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert"/>
+            <div class="mb-3">
+                <label for="code" class="form-label">Code :</label>
+                <AntDesign.InputNumber id="code" @bind-Value="Categorie.code" class="form-control" />
+                <ValidationMessage For="() => Categorie.code" class="text-danger" />
+            </div>
+            <div class="mb-3">
+                <label for="libelle" class="form-label">Libellé :</label> 
+                <InputText id="libelle" @bind-Value="Categorie.libelle" class="form-control" /> 
+                <ValidationMessage For="() => Categorie.libelle" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="agemini" class="form-label">Age minimum :</label> 
+                <AntDesign.InputNumber id="agemini" @bind-Value="Categorie.agemini" class="form-control" />
+                <ValidationMessage For="() => Categorie.agemini" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="agemaxi" class="form-label">Age maximum :</label> 
+                <AntDesign.InputNumber id="agemaxi" @bind-Value="Categorie.agemaxi" class="form-control" />
+                <ValidationMessage For="() => Categorie.agemaxi" class="text-danger" /> 
+            </div>        
+            <button type="submit" class="btn btn-primary">Create</button>
+        </EditForm>
+    </div>
+</div>
+
+<div>
+    <a href="/categories">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private Categorie Categorie { get; set; } = default!;
+
+    protected override void OnInitialized() => Categorie ??= new();
+
+
+    private async Task AddCategorie()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Add(Categorie);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/categories");
+    }
+}

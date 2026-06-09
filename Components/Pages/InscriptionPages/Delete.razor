@@ -1,0 +1,67 @@
+﻿@page "/inscriptions/delete"
+@using Microsoft.EntityFrameworkCore
+@using Gest_Triathlon.Models
+@inject IDbContextFactory<Gest_Triathlon.Models.BD_TRIATHLON_GR2Context> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Delete</PageTitle>
+
+<h1>Delete</h1>
+
+<p>Are you sure you want to delete this?</p>
+<div>
+    <h2>Inscription</h2>
+    <hr />
+    @if (inscription is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">Date d'inscription</dt>
+            <dd class="col-sm-10">@inscription.dateInscription</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">Forfait</dt>
+            <dd class="col-sm-10">@inscription.forfait</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">Classement</dt>
+            <dd class="col-sm-10">@inscription.classement</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">Num licence</dt>
+            <dd class="col-sm-10">@inscription.numLicence</dd>
+        </dl>
+        <EditForm method="post" Model="inscription" OnValidSubmit="DeleteInscription" FormName="delete" Enhance>
+            <button type="submit" class="btn btn-danger" disabled="@(inscription is null)">Delete</button> |
+            <a href="/inscriptions">Back to List</a>
+        </EditForm>
+    }
+</div>
+
+@code {
+    private Inscription? inscription;
+
+    [SupplyParameterFromQuery]
+    private int idT { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        inscription = await context.Inscription.FirstOrDefaultAsync(m => m.idT == idT);
+
+        if (inscription is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+
+    private async Task DeleteInscription()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Inscription.Remove(inscription!);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/inscriptions");
+    }
+}

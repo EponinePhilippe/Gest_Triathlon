@@ -1,0 +1,66 @@
+﻿@page "/triathlons/create"
+@using Microsoft.EntityFrameworkCore
+@using Gest_Triathlon.Models
+@inject IDbContextFactory<Gest_Triathlon.Models.BD_TRIATHLON_GR2Context> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Create</PageTitle>
+
+<h1>Create</h1>
+
+<h2>Triathlon</h2>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <EditForm method="post" Model="Triathlon" OnValidSubmit="AddTriathlon" FormName="create" Enhance>
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert"/>
+            <div class="mb-3">
+                <label for="id" class="form-label">Id:</label>
+                <AntDesign.InputNumber id="id" @bind-Value="Triathlon.idT" class="form-control" />
+                <ValidationMessage For="() => Triathlon.idT" class="text-danger" />
+            </div>
+            <div class="mb-3">
+                <label for="lieut" class="form-label">Lieu:</label> 
+                <InputText id="lieut" @bind-Value="Triathlon.lieuT" class="form-control" /> 
+                <ValidationMessage For="() => Triathlon.lieuT" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="datet" class="form-label">Date:</label> 
+                <InputDate id="datet" @bind-Value="Triathlon.dateT" class="form-control" /> 
+                <ValidationMessage For="() => Triathlon.dateT" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="nomt" class="form-label">Nom:</label> 
+                <InputText id="nomt" @bind-Value="Triathlon.nomT" class="form-control" /> 
+                <ValidationMessage For="() => Triathlon.nomT" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="codetype" class="form-label">Code type:</label> 
+                <AntDesign.InputNumber id="codetype" @bind-Value="Triathlon.codeType" class="form-control" /> 
+                <ValidationMessage For="() => Triathlon.codeType" class="text-danger" /> 
+            </div>        
+            <button type="submit" class="btn btn-primary">Create</button>
+        </EditForm>
+    </div>
+</div>
+
+<div>
+    <a href="/triathlons">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private Triathlon Triathlon { get; set; } = default!;
+
+    protected override void OnInitialized() => Triathlon ??= new();
+
+    // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task AddTriathlon()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Triathlon.Add(Triathlon);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/triathlons");
+    }
+}

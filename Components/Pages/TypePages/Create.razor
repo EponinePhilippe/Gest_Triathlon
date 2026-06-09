@@ -1,0 +1,66 @@
+﻿@page "/types/create"
+@using Microsoft.EntityFrameworkCore
+@using Gest_Triathlon.Models
+@inject IDbContextFactory<Gest_Triathlon.Models.BD_TRIATHLON_GR2Context> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Create</PageTitle>
+
+<h1>Create</h1>
+
+<h2>Type</h2>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <EditForm method="post" Model="Type" OnValidSubmit="AddType" FormName="create" Enhance>
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert"/>
+            <div class="mb-3">
+                <label for="code" class="form-label">Code:</label>
+                <AntDesign.InputNumber id="code" @bind-Value="Type.codeType" class="form-control" />
+                <ValidationMessage For="() => Type.codeType" class="text-danger" />
+            </div>
+            <div class="mb-3">
+                <label for="libelle" class="form-label">Libellé:</label>
+                <InputText id="libelle" @bind-Value="Type.libelleType" class="form-control" />
+                <ValidationMessage For="() => Type.libelleType" class="text-danger" />
+            </div>
+            <div class="mb-3">
+                <label for="longnage" class="form-label">Longueur nage :</label> 
+                <AntDesign.InputNumber id="longnage" @bind-Value="Type.longNage" class="form-control" /> 
+                <ValidationMessage For="() => Type.longNage" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="longvelo" class="form-label">Longueur vélo :</label> 
+                <AntDesign.InputNumber id="longvelo" @bind-Value="Type.longVelo" class="form-control" />
+                <ValidationMessage For="() => Type.longVelo" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="longpied" class="form-label">Longueur pied :</label> 
+                <AntDesign.InputNumber id="longpied" @bind-Value="Type.longPied" class="form-control" />
+                <ValidationMessage For="() => Type.longPied" class="text-danger" /> 
+            </div>        
+            <button type="submit" class="btn btn-primary">Create</button>
+        </EditForm>
+    </div>
+</div>
+
+<div>
+    <a href="/types">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private TypeT Type { get; set; } = default!;
+
+    protected override void OnInitialized() => Type ??= new();
+
+    // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task AddType()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Type.Add(Type);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/types");
+    }
+}

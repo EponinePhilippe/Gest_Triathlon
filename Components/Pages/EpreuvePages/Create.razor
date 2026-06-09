@@ -1,0 +1,61 @@
+﻿@page "/epreuves/create"
+@using Microsoft.EntityFrameworkCore
+@using Gest_Triathlon.Models
+@inject IDbContextFactory<Gest_Triathlon.Models.BD_TRIATHLON_GR2Context> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Create</PageTitle>
+
+<h1>Create</h1>
+
+<h2>Epreuve</h2>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <EditForm method="post" Model="Epreuve" OnValidSubmit="AddEpreuve" FormName="create" Enhance>
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert"/>
+            <div class="mb-3">
+                <label for="numE" class="form-label">Num épreuve:</label>
+                <AntDesign.InputNumber id="numE" @bind-Value="Epreuve.numEpreuve" class="form-control" />
+                <ValidationMessage For="() => Epreuve.numEpreuve" class="text-danger" />
+            </div>
+            <div class="mb-3">
+                <label for="gps_depart" class="form-label">Gps départ:</label>
+                <InputText id="gps_depart" @bind-Value="Epreuve.gps_depart" class="form-control" />
+                <ValidationMessage For="() => Epreuve.gps_depart" class="text-danger" />
+            </div>
+            <div class="mb-3">
+                <label for="gps_arrivee" class="form-label">Gps arrivée:</label> 
+                <InputText id="gps_arrivee" @bind-Value="Epreuve.gps_arrivee" class="form-control" /> 
+                <ValidationMessage For="() => Epreuve.gps_arrivee" class="text-danger" /> 
+            </div>       
+            <div class="mb-3">
+                <label for="idt" class="form-label">Id Triathlon:</label> 
+                <AntDesign.InputNumber id="idt" @bind-Value="Epreuve.idT" class="form-control" /> 
+                <ValidationMessage For="() => Epreuve.idT" class="text-danger" /> 
+            </div>        
+            <button type="submit" class="btn btn-primary">Create</button>
+        </EditForm>
+    </div>
+</div>
+
+<div>
+    <a href="/epreuves">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private Epreuve Epreuve { get; set; } = default!;
+
+    protected override void OnInitialized() => Epreuve ??= new();
+
+    // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task AddEpreuve()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Epreuve.Add(Epreuve);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/epreuves");
+    }
+}

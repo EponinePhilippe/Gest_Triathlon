@@ -1,0 +1,97 @@
+﻿@page "/epreuves/edit"
+@using Microsoft.EntityFrameworkCore
+@using Gest_Triathlon.Models
+@inject IDbContextFactory<Gest_Triathlon.Models.BD_TRIATHLON_GR2Context> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Edit</PageTitle>
+
+<h1>Edit</h1>
+
+<h2>Epreuve</h2>
+<hr />
+@if (Epreuve is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            <EditForm method="post" Model="Epreuve" OnValidSubmit="UpdateEpreuve" FormName="edit" Enhance>
+                <DataAnnotationsValidator />
+                <ValidationSummary role="alert"/>
+                <input type="hidden" name="Epreuve.numEpreuve" value="@Epreuve.numEpreuve" />
+                <div class="mb-3">
+                    <label for="gps_depart" class="form-label">Gps départ:</label>
+                    <InputText id="gps_depart" @bind-Value="Epreuve.gps_depart" class="form-control" />
+                    <ValidationMessage For="() => Epreuve.gps_depart" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="gps_arrivee" class="form-label">Gps arrivée:</label>
+                    <InputText id="gps_arrivee" @bind-Value="Epreuve.gps_arrivee" class="form-control" />
+                    <ValidationMessage For="() => Epreuve.gps_arrivee" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="idt" class="form-label">Id Triathlon:</label>
+                    <AntDesign.InputNumber id="idt" @bind-Value="Epreuve.idT" class="form-control" />
+                    <ValidationMessage For="() => Epreuve.idT" class="text-danger" />
+                </div>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div>
+    <a href="/epreuves">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    private int numEpreuve { get; set; }
+
+    [SupplyParameterFromForm]
+    private Epreuve? Epreuve { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        Epreuve ??= await context.Epreuve.FirstOrDefaultAsync(m => m.numEpreuve == numEpreuve);
+
+        if (Epreuve is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+
+    private async Task UpdateEpreuve()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Attach(Epreuve!).State = EntityState.Modified;
+
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!EpreuveExists(Epreuve!.numEpreuve))
+            {
+                NavigationManager.NavigateTo("notfound");
+            }
+            else
+            {
+                throw;
+            }
+        }
+
+        NavigationManager.NavigateTo("/epreuves");
+    }
+
+    private bool EpreuveExists(int numepreuve)
+    {
+        using var context = DbFactory.CreateDbContext();
+        return context.Epreuve.Any(e => e.numEpreuve == numepreuve);
+    }
+}

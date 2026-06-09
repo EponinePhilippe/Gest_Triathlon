@@ -1,0 +1,103 @@
+﻿@page "/types/edit"
+@using Microsoft.EntityFrameworkCore
+@using Gest_Triathlon.Models
+@inject IDbContextFactory<Gest_Triathlon.Models.BD_TRIATHLON_GR2Context> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Edit</PageTitle>
+
+<h1>Edit</h1>
+
+<h2>Type</h2>
+<hr />
+@if (Type is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            <EditForm method="post" Model="Type" OnValidSubmit="UpdateType" FormName="edit" Enhance>
+                <DataAnnotationsValidator />
+                <ValidationSummary role="alert"/>
+                <input type="hidden" name="Type.codeType" value="@Type.codeType" />
+                <div class="mb-3">
+                    <label for="libelletype" class="form-label">Libellé:</label>
+                    <InputText id="libelletype" @bind-Value="Type.libelleType" class="form-control" />
+                    <ValidationMessage For="() => Type.libelleType" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="longnage" class="form-label">Longueur nage:</label>
+                    <AntDesign.InputNumber id="longnage" @bind-Value="Type.longNage" class="form-control" />
+                    <ValidationMessage For="() => Type.longNage" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="longvelo" class="form-label">Longueur vélo:</label>
+                    <AntDesign.InputNumber id="longvelo" @bind-Value="Type.longVelo" class="form-control" />
+                    <ValidationMessage For="() => Type.longVelo" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="longpied" class="form-label">Longueur pied:</label>
+                    <AntDesign.InputNumber id="longpied" @bind-Value="Type.longPied" class="form-control" />
+                    <ValidationMessage For="() => Type.longPied" class="text-danger" />
+                </div>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div>
+    <a href="/types">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    private int codeType { get; set; }
+
+    [SupplyParameterFromForm]
+    private TypeT Type { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        Type ??= await context.Type.FirstOrDefaultAsync(m => m.codeType == codeType);
+
+        if (Type is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+
+    
+    private async Task UpdateType()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Attach(Type!).State = EntityState.Modified;
+
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!TypeExists(Type!.codeType))
+            {
+                NavigationManager.NavigateTo("notfound");
+            }
+            else
+            {
+                throw;
+            }
+        }
+
+        NavigationManager.NavigateTo("/types");
+    }
+
+    private bool TypeExists(int codetype)
+    {
+        using var context = DbFactory.CreateDbContext();
+        return context.Type.Any(e => e.codeType == codetype);
+    }
+}

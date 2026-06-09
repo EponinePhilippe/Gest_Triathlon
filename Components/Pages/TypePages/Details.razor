@@ -1,0 +1,52 @@
+﻿@page "/types/details"
+@using Microsoft.EntityFrameworkCore
+@using Gest_Triathlon.Models
+@inject IDbContextFactory<Gest_Triathlon.Models.BD_TRIATHLON_GR2Context> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>Type</h2>
+    <hr />
+    @if (type is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">Libellé</dt>
+            <dd class="col-sm-10">@type.libelleType</dd>
+            <dt class="col-sm-2">Longueur nage</dt>
+            <dd class="col-sm-10">@type.longNage</dd>
+            <dt class="col-sm-2">Longueur vélo</dt>
+            <dd class="col-sm-10">@type.longVelo</dd>
+            <dt class="col-sm-2">Longueur pied</dt>
+            <dd class="col-sm-10">@type.longPied</dd>
+        </dl>
+        <div>
+            <a href="@($"/types/edit?codetype={type.codeType}")">Edit</a> |
+            <a href="@($"/types")">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private TypeT type { get; set; } = default!;
+
+    [SupplyParameterFromQuery]
+    private int codeType { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        type = await context.Type.FirstOrDefaultAsync(m => m.codeType == codeType);
+
+        if (type is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+}

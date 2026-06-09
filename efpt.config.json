@@ -1,0 +1,110 @@
+﻿{
+   "CodeGenerationMode": 5,
+   "ContextClassName": "BD_TRIATHLON_GR2Context",
+   "ContextNamespace": null,
+   "FilterSchemas": false,
+   "IncludeConnectionString": false,
+   "IrregularWords": null,
+   "MinimumProductVersion": "2.6.1465",
+   "ModelNamespace": null,
+   "OutputContextPath": null,
+   "OutputPath": "Models",
+   "PluralRules": null,
+   "PreserveCasingWithRegex": true,
+   "ProjectRootNamespace": "Gest_Triathlon",
+   "Schemas": null,
+   "SelectedHandlebarsLanguage": 2,
+   "SelectedToBeGenerated": 0,
+   "SingularRules": null,
+   "T4TemplatePath": null,
+   "Tables": [
+      {
+         "Name": "[dbo].[Catégorie]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[comprendre]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Course]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Course_Pied]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Course_Velo]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Epreuve]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Inscription]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Laboratoire]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Natation]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[participe]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Prelevement]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[ProduitDopant]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Triathlete]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Triathlon]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Type]",
+         "ObjectType": 0
+      }
+   ],
+   "UiHint": null,
+   "UncountableWords": null,
+   "UseAsyncStoredProcedureCalls": true,
+   "UseBoolPropertiesWithoutDefaultSql": false,
+   "UseDatabaseNames": true,
+   "UseDatabaseNamesForRoutines": true,
+   "UseDateOnlyTimeOnly": true,
+   "UseDbContextSplitting": false,
+   "UseDecimalDataAnnotationForSprocResult": true,
+   "UseFluentApiOnly": false,
+   "UseHandleBars": false,
+   "UseHierarchyId": false,
+   "UseInflector": false,
+   "UseInternalAccessModifiersForSprocsAndFunctions": false,
+   "UseLegacyPluralizer": false,
+   "UseManyToManyEntity": false,
+   "UseNoDefaultConstructor": false,
+   "UseNoNavigations": false,
+   "UseNoObjectFilter": false,
+   "UseNodaTime": false,
+   "UseNullableReferences": false,
+   "UsePrefixNavigationNaming": false,
+   "UseSchemaFolders": false,
+   "UseSchemaNamespaces": false,
+   "UseSpatial": false,
+   "UseT4": false,
+   "UseT4Split": false,
+   "UseTypedTvpParameters": true
+}

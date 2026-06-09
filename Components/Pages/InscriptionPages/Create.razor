@@ -1,0 +1,71 @@
+﻿@page "/inscriptions/create"
+@using Microsoft.EntityFrameworkCore
+@using Gest_Triathlon.Models
+@inject IDbContextFactory<Gest_Triathlon.Models.BD_TRIATHLON_GR2Context> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Create</PageTitle>
+
+<h1>Create</h1>
+
+<h2>Inscription</h2>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <EditForm method="post" Model="Inscription" OnValidSubmit="AddInscription" FormName="create" Enhance>
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert"/>
+            <div class="mb-3">
+                <label for="id" class="form-label">Id du triathlon:</label>
+                <AntDesign.InputNumber id="id" @bind-Value="Inscription.idT" class="form-control" />
+                <ValidationMessage For="() => Inscription.idT" class="text-danger" />
+            </div>
+            <div class="mb-3">
+                <label for="numDoss" class="form-label">Num du dossard associé:</label>
+                <AntDesign.InputNumber id="numDoss" @bind-Value="Inscription.numDossard" class="form-control" />
+                <ValidationMessage For="() => Inscription.numDossard" class="text-danger" />
+            </div>
+            <div class="mb-3">
+                <label for="dateinscription" class="form-label">Date d'inscription:</label> 
+                <InputDate id="dateinscription" @bind-Value="Inscription.dateInscription" class="form-control" /> 
+                <ValidationMessage For="() => Inscription.dateInscription" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="forfait" class="form-label">Forfait:</label> 
+                <InputCheckbox id="forfait" @bind-Value="Inscription.forfait" class="form-check-input" /> 
+                <ValidationMessage For="() => Inscription.forfait" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="classement" class="form-label">Classement:</label> 
+                <AntDesign.InputNumber id="classement" @bind-Value="Inscription.classement" class="form-control" /> 
+                <ValidationMessage For="() => Inscription.classement" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="numlicence" class="form-label">Num licence:</label> 
+                <AntDesign.InputNumber id="numlicence" @bind-Value="Inscription.numLicence" class="form-control" /> 
+                <ValidationMessage For="() => Inscription.numLicence" class="text-danger" /> 
+            </div>        
+            <button type="submit" class="btn btn-primary">Create</button>
+        </EditForm>
+    </div>
+</div>
+
+<div>
+    <a href="/inscriptions">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private Inscription Inscription { get; set; } = default!;
+
+    protected override void OnInitialized() => Inscription ??= new();
+
+    // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task AddInscription()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Inscription.Add(Inscription);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/inscriptions");
+    }
+}

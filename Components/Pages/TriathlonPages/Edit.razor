@@ -1,0 +1,104 @@
+﻿@page "/triathlons/edit"
+@using Microsoft.EntityFrameworkCore
+@using Gest_Triathlon.Models
+@inject IDbContextFactory<Gest_Triathlon.Models.BD_TRIATHLON_GR2Context> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Edit</PageTitle>
+
+<h1>Edit</h1>
+
+<h2>Triathlon</h2>
+<hr />
+@if (Triathlon is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            <EditForm method="post" Model="Triathlon" OnValidSubmit="UpdateTriathlon" FormName="edit" Enhance>
+                <DataAnnotationsValidator />
+                <ValidationSummary role="alert"/>
+                <input type="hidden" name="Triathlon.idT" value="@Triathlon.idT" />
+                <div class="mb-3">
+                    <label for="lieut" class="form-label">Lieu:</label>
+                    <InputText id="lieut" @bind-Value="Triathlon.lieuT" class="form-control" />
+                    <ValidationMessage For="() => Triathlon.lieuT" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="datet" class="form-label">Date:</label>
+                    <InputDate id="datet" @bind-Value="Triathlon.dateT" class="form-control" />
+                    <ValidationMessage For="() => Triathlon.dateT" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="nomt" class="form-label">Nom:</label>
+                    <InputText id="nomt" @bind-Value="Triathlon.nomT" class="form-control" />
+                    <ValidationMessage For="() => Triathlon.nomT" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="codetype" class="form-label">Code type:</label>
+                    <AntDesign.InputNumber id="codetype" @bind-Value="Triathlon.codeType" class="form-control" />
+                    <ValidationMessage For="() => Triathlon.codeType" class="text-danger" />
+                </div>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div>
+    <a href="/triathlons">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    private int idT { get; set; }
+
+    [SupplyParameterFromForm]
+    private Triathlon? Triathlon { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        Triathlon ??= await context.Triathlon.FirstOrDefaultAsync(m => m.idT == idT);
+
+        if (Triathlon is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+
+    // To protect from overposting attacks, enable the specific properties you want to bind to.
+    // For more information, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task UpdateTriathlon()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Attach(Triathlon!).State = EntityState.Modified;
+
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!TriathlonExists(Triathlon!.idT))
+            {
+                NavigationManager.NavigateTo("notfound");
+            }
+            else
+            {
+                throw;
+            }
+        }
+
+        NavigationManager.NavigateTo("/triathlons");
+    }
+
+    private bool TriathlonExists(int idt)
+    {
+        using var context = DbFactory.CreateDbContext();
+        return context.Triathlon.Any(e => e.idT == idt);
+    }
+}

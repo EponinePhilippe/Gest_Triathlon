@@ -1,0 +1,98 @@
+﻿@page "/categories/edit"
+@using Microsoft.EntityFrameworkCore
+@using Gest_Triathlon.Models
+@inject IDbContextFactory<Gest_Triathlon.Models.BD_TRIATHLON_GR2Context> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Edit</PageTitle>
+
+<h1>Edit</h1>
+
+<h2>Catégorie</h2>
+<hr />
+@if (Categorie is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            <EditForm method="post" Model="Categorie" OnValidSubmit="UpdateCatégorie" FormName="edit" Enhance>
+                <DataAnnotationsValidator />
+                <ValidationSummary role="alert"/>
+                <input type="hidden" name="Catégorie.code" value="@Categorie.code" />
+                <div class="mb-3">
+                    <label for="libelle" class="form-label">Libellé :</label>
+                    <InputText id="libelle" @bind-Value="Categorie.libelle" class="form-control" />
+                    <ValidationMessage For="() => Categorie.libelle" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="agemini" class="form-label">Age minimum :</label>
+                    <AntDesign.InputNumber id="agemini" @bind-Value="Categorie.agemini" class="form-control" />
+                    <ValidationMessage For="() => Categorie.agemini" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="agemaxi" class="form-label">Age maximum:</label>
+                    <AntDesign.InputNumber id="agemaxi" @bind-Value="Categorie.agemaxi" class="form-control" />
+                    <ValidationMessage For="() => Categorie.agemaxi" class="text-danger" />
+                </div>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div>
+    <a href="/categories">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    private int code { get; set; }
+
+    [SupplyParameterFromForm]
+    private Categorie? Categorie { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        Categorie ??= await context.Categorie.FirstOrDefaultAsync(m => m.code == code);
+
+        if (Categorie is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+
+   
+    private async Task UpdateCatégorie()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Attach(Categorie!).State = EntityState.Modified;
+
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!CatégorieExists(Categorie!.code))
+            {
+                NavigationManager.NavigateTo("notfound");
+            }
+            else
+            {
+                throw;
+            }
+        }
+
+        NavigationManager.NavigateTo("/catgories");
+    }
+
+    private bool CatégorieExists(int code)
+    {
+        using var context = DbFactory.CreateDbContext();
+        return context.Categorie.Any(e => e.code == code);
+    }
+}

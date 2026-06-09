@@ -1,0 +1,45 @@
+﻿@page "/categories"
+@using Microsoft.EntityFrameworkCore
+@using AntDesign
+@using Gest_Triathlon.Models
+@using Gest_Triathlon.Models
+@implements IAsyncDisposable
+@inject IDbContextFactory<Gest_Triathlon.Models.BD_TRIATHLON_GR2Context> DbFactory
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="categories/create">Create New</a>
+</p>
+
+<Table TItem="Categorie" DataSource="@lesCategories">
+    <AntDesign.PropertyColumn Property="categorie => categorie.code" Title="Code catégorie"/>
+    <AntDesign.PropertyColumn Property="categorie => categorie.libelle" Title="Libellé" Sortable Filterable/>
+    <AntDesign.PropertyColumn Property="categorie => categorie.agemini" Title="Age minimum" Sortable />
+    <AntDesign.PropertyColumn Property="categorie => categorie.agemaxi" Title="Age maximum" Sortable />
+
+    <ActionColumn Title="Actions">
+        <a href="@($"categories/edit?code={context.code}")">Edit</a> |
+        <a href="@($"categories/details?code={context.code}")">Details</a> |
+        <a href="@($"categories/delete?code={context.code}")">Delete</a>
+    </ActionColumn>
+</Table>
+
+@code {
+    private BD_TRIATHLON_GR2Context context = default!;
+    private List<Categorie> lesCategories;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        lesCategories = await context.Categorie.ToListAsync();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

@@ -1,0 +1,52 @@
+﻿@page "/categories/details"
+@using Microsoft.EntityFrameworkCore
+@using Gest_Triathlon.Models
+@inject IDbContextFactory<Gest_Triathlon.Models.BD_TRIATHLON_GR2Context> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>Catégorie</h2>
+    <hr />
+    @if (categorie is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">Code</dt>
+            <dd class="col-sm-10">@categorie.code</dd>
+            <dt class="col-sm-2">Libellé</dt>
+            <dd class="col-sm-10">@categorie.libelle</dd>
+            <dt class="col-sm-2">Age minimum</dt>
+            <dd class="col-sm-10">@categorie.agemini</dd>
+            <dt class="col-sm-2">Age maximum</dt>
+            <dd class="col-sm-10">@categorie.agemaxi</dd>
+        </dl>
+        <div>
+            <a href="@($"/categories/edit?code={categorie.code}")">Edit</a> |
+            <a href="@($"/categories")">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private Categorie? categorie;
+
+    [SupplyParameterFromQuery]
+    private int code { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        categorie = await context.Categorie.FirstOrDefaultAsync(m => m.code == code);
+
+        if (categorie is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+}

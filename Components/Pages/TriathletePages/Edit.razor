@@ -1,0 +1,124 @@
+﻿@page "/triathletes/edit"
+@using Microsoft.EntityFrameworkCore
+@using Gest_Triathlon.Models
+@inject IDbContextFactory<Gest_Triathlon.Models.BD_TRIATHLON_GR2Context> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Edit</PageTitle>
+
+<h1>Edit</h1>
+
+<h2>Triathlete</h2>
+<hr />
+@if (Triathlete is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            <EditForm method="post" Model="Triathlete" OnValidSubmit="UpdateTriathlete" FormName="edit" Enhance>
+                <DataAnnotationsValidator />
+                <ValidationSummary role="alert"/>
+                <input type="hidden" name="Triathlete.numLicence" value="@Triathlete.numLicence" />
+                <div class="mb-3">
+                    <label for="nom" class="form-label">Nom:</label>
+                    <InputText id="nom" @bind-Value="Triathlete.nom" class="form-control" />
+                    <ValidationMessage For="() => Triathlete.nom" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="prenom" class="form-label">Prénom:</label>
+                    <InputText id="prenom" @bind-Value="Triathlete.prenom" class="form-control" />
+                    <ValidationMessage For="() => Triathlete.prenom" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="sexe" class="form-label">Sexe:</label>
+                    <InputText id="sexe" @bind-Value="Triathlete.sexe" class="form-control" />
+                    <ValidationMessage For="() => Triathlete.sexe" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="adresserue" class="form-label">Rue:</label>
+                    <InputText id="adresserue" @bind-Value="Triathlete.adresseRue" class="form-control" />
+                    <ValidationMessage For="() => Triathlete.adresseRue" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="adressecp" class="form-label">Code Postal:</label>
+                    <InputText id="adressecp" @bind-Value="Triathlete.adresseCP" class="form-control" />
+                    <ValidationMessage For="() => Triathlete.adresseCP" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="adresseville" class="form-label">Ville:</label>
+                    <InputText id="adresseville" @bind-Value="Triathlete.adresseVille" class="form-control" />
+                    <ValidationMessage For="() => Triathlete.adresseVille" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="datenaissance" class="form-label">Date de naissance:</label>
+                    <InputDate id="datenaissance" @bind-Value="Triathlete.dateNaissance" class="form-control" />
+                    <ValidationMessage For="() => Triathlete.dateNaissance" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="code" class="form-label">Code:</label>
+                    <AntDesign.InputNumber id="code" @bind-Value="Triathlete.code" class="form-control" />
+                    <ValidationMessage For="() => Triathlete.code" class="text-danger" />
+                </div>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div>
+    <a href="/triathletes">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    private int numLicence { get; set; }
+
+    [SupplyParameterFromForm]
+    private Triathlete? Triathlete { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        Triathlete ??= await context.Triathlete.FirstOrDefaultAsync(m => m.numLicence == numLicence);
+
+        if (Triathlete is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+
+    // To protect from overposting attacks, enable the specific properties you want to bind to.
+    // For more information, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task UpdateTriathlete()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Attach(Triathlete!).State = EntityState.Modified;
+
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!TriathleteExists(Triathlete!.numLicence))
+            {
+                NavigationManager.NavigateTo("notfound");
+            }
+            else
+            {
+                throw;
+            }
+        }
+
+        NavigationManager.NavigateTo("/triathletes");
+    }
+
+    private bool TriathleteExists(int numlicence)
+    {
+        using var context = DbFactory.CreateDbContext();
+        return context.Triathlete.Any(e => e.numLicence == numlicence);
+    }
+}
